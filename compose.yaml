@@ -1,0 +1,31 @@
+name: jungle-finance-local
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193
+    environment:
+      POSTGRES_DB: jungle_finance
+      POSTGRES_USER: jungle_local
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Defina uma senha efemera para o PostgreSQL local}
+    ports:
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    mem_limit: 320m
+    cpus: 1.0
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=25"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "jungle_local", "-d", "jungle_finance"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+  sqs:
+    image: ministackorg/ministack@sha256:e4df975ccacaf75363b297cc0aad5770752f99857160b5d4a1a97f8d1554f443
+    ports:
+      - "127.0.0.1::4566"
+    mem_limit: 384m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4566/_ministack/health',timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 40

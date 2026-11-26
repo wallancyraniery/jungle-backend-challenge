@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+/.agents/
+/.aws/
+/.codex/
+/.tools/
+/dist/
+*.tgz
